@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "SmartBreak",
+  "version": "1.1.1",
+  "description": "Ставит перерывы SmartBreak на паузу во время встречи в Контур.Толке.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAoK/dVqi+/YBcGDmPiYziPq7Vjcaox8Xstgco+KTlazWk8NJnud/+Fb4dAOBVTbMSU6hnEBDfKvuxEieMigIcbhwQWpwd7LHUiMUDBeDwuhqAqIMQz8+epxZXC45c9N8Zhooai/kLtNp+WDlQa/L+k6hV23/ntE2SDJ+SE67CSCbaheGS3aGN7mijh5VELmbC/K3A1HYGnAhDA0qBUyA7WpEIcyqVfP5IlYG2CzMhx1u5Bykz8qCnpimevrpxbomuUj21VSrjTkpgOqMysxlXCZ9w3J8avoKiKusT8Jc0nwfqGhXJy+IjySdjwq0xc2agRAatLxrvwfIa2GwZLkq5SQIDAQAB",
+  "permissions": ["activeTab", "nativeMessaging", "scripting", "storage"],
+  "optional_host_permissions": ["https://*.ktalk.ru/*"],
+  "background": { "service_worker": "worker.js" },
+  "action": { "default_popup": "popup.html", "default_title": "SmartBreak" }
+}

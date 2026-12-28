@@ -1,0 +1,204 @@
+<Window x:Class="SmartBreak.App.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SmartBreak" Width="660" Height="590" MinWidth="600" MinHeight="500"
+        WindowStartupLocation="CenterScreen" Background="{DynamicResource BackgroundBrush}" Foreground="{DynamicResource TextBrush}"
+        FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True">
+    <Window.Resources>
+        <Style TargetType="TabItem">
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+            <Setter Property="HeaderTemplate">
+                <Setter.Value>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+                    </DataTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="HeaderBorder" Background="Transparent" BorderBrush="Transparent"
+                                BorderThickness="1" CornerRadius="8" Padding="11,8">
+                            <ContentPresenter ContentSource="Header"
+                                              TextElement.Foreground="{TemplateBinding Foreground}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="HeaderBorder" Property="Background" Value="{DynamicResource InputBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                                <Setter TargetName="HeaderBorder" Property="Background" Value="{DynamicResource SurfaceBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="HeaderBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="22,20,22,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Style="{DynamicResource Card}" Padding="18,13">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Name="StatusText" Text="До перерыва" FontSize="16" FontWeight="SemiBold" />
+                    <TextBlock x:Name="NextBreakText" Style="{DynamicResource MutedText}" Margin="0,3,7,0" />
+                    <Button x:Name="LongBreakNowButton" Content="Длинный перерыв сейчас"
+                            HorizontalAlignment="Left" Margin="0,9,0,0" Padding="10,4" MinHeight="30"
+                            Click="LongBreakNowClick" />
+                </StackPanel>
+                <TextBlock Grid.Column="1" x:Name="TimeText" Text="45:00"
+                           FontSize="35" FontWeight="SemiBold" FontFamily="Consolas"
+                           VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}" />
+            </Grid>
+        </Border>
+
+        <TabControl Grid.Row="1" Margin="0,16,0,0" TabStripPlacement="Left"
+                    AutomationProperties.Name="Разделы настроек">
+            <TabControl.Template>
+                <ControlTemplate TargetType="TabControl">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="170" />
+                            <ColumnDefinition Width="14" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TabPanel IsItemsHost="True" KeyboardNavigation.TabNavigation="Once"
+                                  KeyboardNavigation.DirectionalNavigation="Cycle" />
+                        <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" />
+                        </ScrollViewer>
+                    </Grid>
+                </ControlTemplate>
+            </TabControl.Template>
+            <TabItem Header="Основные">
+                <Border Style="{DynamicResource Card}" VerticalAlignment="Top">
+                    <StackPanel>
+                        <CheckBox x:Name="StartupInput" Foreground="{DynamicResource TextBrush}"
+                                  Content="Запускать SmartBreak при входе в Windows" />
+                        <CheckBox x:Name="TrayCountdownInput" Margin="0,12,0,0" Foreground="{DynamicResource TextBrush}"
+                                  Content="Показывать оставшееся время в трее" />
+                    </StackPanel>
+                </Border>
+            </TabItem>
+
+            <TabItem x:Name="ScheduleTab" Header="Расписание">
+                <Grid VerticalAlignment="Top">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="8" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Border Style="{DynamicResource Card}">
+                        <DockPanel>
+                            <TextBox x:Name="WorkInput" DockPanel.Dock="Bottom" AutomationProperties.Name="Работа, минут" />
+                            <TextBlock Text="Работа, мин" Margin="0,0,0,5" />
+                        </DockPanel>
+                    </Border>
+                    <Border Grid.Column="2" Style="{DynamicResource Card}">
+                        <DockPanel>
+                            <TextBox x:Name="ShortInput" DockPanel.Dock="Bottom" AutomationProperties.Name="Короткий перерыв, минут" />
+                            <TextBlock Text="Короткий перерыв, мин" Margin="0,0,0,5" />
+                        </DockPanel>
+                    </Border>
+                    <Border Grid.Row="2" Style="{DynamicResource Card}">
+                        <DockPanel>
+                            <TextBox x:Name="LongInput" DockPanel.Dock="Bottom" AutomationProperties.Name="Длинный перерыв, минут" />
+                            <TextBlock Text="Длинный перерыв, мин" Margin="0,0,0,5" />
+                        </DockPanel>
+                    </Border>
+                    <Border Grid.Row="2" Grid.Column="2" Style="{DynamicResource Card}">
+                        <DockPanel>
+                            <TextBox x:Name="EveryInput" DockPanel.Dock="Bottom" AutomationProperties.Name="Каждый N-й перерыв длинный" />
+                            <TextBlock Text="Каждый N-й перерыв длинный" Margin="0,0,0,5" />
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Монитор">
+                <Border Style="{DynamicResource Card}" VerticalAlignment="Top">
+                    <StackPanel>
+                        <Label Content="Монитор для экрана перерыва" Target="{Binding ElementName=MonitorInput}"
+                               Foreground="{DynamicResource TextBrush}" Padding="0,0,0,5" />
+                        <ComboBox x:Name="MonitorInput" MinHeight="32" AutomationProperties.Name="Монитор" />
+                    </StackPanel>
+                </Border>
+            </TabItem>
+
+            <TabItem Header="Задачи">
+                <Border Style="{DynamicResource Card}" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock Text="TickTick" FontSize="15" FontWeight="SemiBold" />
+                        <TextBlock x:Name="TickTickStatus" Style="{DynamicResource MutedText}"
+                                   Margin="0,5,0,9" AutomationProperties.LiveSetting="Polite" />
+                        <WrapPanel>
+                            <Button x:Name="SignInTickTickButton" Content="Войти в TickTick" Click="SignInTickTickClick"
+                                    Style="{DynamicResource PrimaryButton}" Margin="0,0,8,0" MinHeight="34" Padding="10,5" />
+                            <Button x:Name="DisconnectTickTickButton" Content="Отключить TickTick" Click="DisconnectTickTickClick"
+                                    MinHeight="34" Padding="10,5" Visibility="Collapsed" />
+                        </WrapPanel>
+                        <Expander x:Name="TickTickTokenOptions" Header="Подключение по API-токену" Margin="0,10,0,0"
+                                  Foreground="{DynamicResource TextBrush}">
+                            <StackPanel Margin="0,8,0,0">
+                                <TextBlock Margin="0,0,0,4">
+                                    <Hyperlink NavigateUri="https://ticktick.com/webapp/" RequestNavigate="OpenTickTick"
+                                               Foreground="{DynamicResource AccentBrush}">Открыть TickTick в браузере</Hyperlink>
+                                </TextBlock>
+                                <TextBlock Text="Аватар слева вверху → Настройки → Аккаунт и безопасность → API Token. Создай и скопируй токен."
+                                           Style="{DynamicResource MutedText}" Margin="0,0,0,9" />
+                                <Label Content="Личный API-токен" Target="{Binding ElementName=TickTickToken}"
+                                       Foreground="{DynamicResource TextBrush}" Padding="0,0,0,5" />
+                                <PasswordBox x:Name="TickTickToken" MaxLength="2048" MinHeight="33" Padding="9,5"
+                                             Background="{DynamicResource InputBrush}" Foreground="{DynamicResource TextBrush}"
+                                             BorderBrush="{DynamicResource LineBrush}" CaretBrush="{DynamicResource AccentBrush}"
+                                             AutomationProperties.Name="Личный API-токен TickTick" />
+                                <Button x:Name="ConnectTickTickButton" Content="Подключить по токену" Click="ConnectTickTickClick"
+                                        HorizontalAlignment="Left" Margin="0,8,0,0" MinHeight="34" Padding="10,5" />
+                            </StackPanel>
+                        </Expander>
+                    </StackPanel>
+                </Border>
+            </TabItem>
+
+            <TabItem Header="Дополнительные настройки">
+                <Border Style="{DynamicResource Card}" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock Text="Контур.Толк" FontSize="15" FontWeight="SemiBold" />
+                        <TextBlock x:Name="ConnectionText" Style="{DynamicResource MutedText}" Margin="0,5,0,0" />
+                        <Button x:Name="ConnectTalkButton" Content="Подключить" Click="ConnectClick"
+                                HorizontalAlignment="Left" Margin="0,9,0,0"
+                                AutomationProperties.Name="Подключить расширение Толка" MinHeight="34" Padding="10,5" />
+                    </StackPanel>
+                </Border>
+            </TabItem>
+        </TabControl>
+
+        <DockPanel Grid.Row="2" Margin="0,12,0,0">
+            <Button x:Name="SaveButton" DockPanel.Dock="Right" Style="{DynamicResource PrimaryButton}"
+                    Content="Сохранить" Click="SaveClick" IsDefault="True" Visibility="Collapsed" />
+            <TextBlock x:Name="SaveMessage" VerticalAlignment="Center" Margin="0,0,10,0"
+                       Style="{DynamicResource MutedText}" AutomationProperties.LiveSetting="Polite" />
+        </DockPanel>
+    </Grid>
+</Window>

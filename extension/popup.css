@@ -1,0 +1,22 @@
+:root {
+    color-scheme: dark;
+    font: 14px/1.45 "Segoe UI", sans-serif;
+    background: #171b23;
+    color: #f3f5f7;
+}
+
+body {
+    width: 235px;
+    padding: 14px 16px;
+    margin: 0;
+}
+
+h1 {
+    font-size: 19px;
+    margin: 0 0 8px;
+    color: #8df1c1;
+}
+
+p {
+    margin: 5px 0 0;
+}
