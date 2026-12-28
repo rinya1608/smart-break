@@ -11,6 +11,8 @@ A Windows 11 break timer that alternates short and long breaks and pauses during
 
 In **General** (**Основные**), you can start SmartBreak when you sign in and show the time remaining in the tray. Under **Monitor** (**Монитор**), choose which display to use for the break screen.
 
+To switch between Russian and English, open **General** (**Основные**), select **Interface language** (**Язык интерфейса**), and click **Save** (**Сохранить**). The app switches language immediately and remembers your choice after you quit.
+
 **Reset all breaks** (**Сбросить все перерывы**) in the tray menu ends the current break, cancels any postponed break, and starts a full work interval. It resets the count toward the next long break and preserves the current pause or call state.
 
 ## Break exercises

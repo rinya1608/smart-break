@@ -10,6 +10,7 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Threading;
 using SmartBreak.Core;
+using static SmartBreak.App.AppText;
 
 namespace SmartBreak.App;
 
@@ -83,9 +84,24 @@ public partial class BreakWindow : Window
         tickTick = view;
         TickTickPanel.Visibility = view.Enabled ? Visibility.Visible : Visibility.Collapsed;
         TickTickList.Visibility = view.Tasks.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        TickTickNotice.Text = view.Notice ?? (view.Tasks.Count == 0 ? "Нет задач со сроком на сегодня или раньше." : "");
-        TickTickNotice.Visibility = TickTickNotice.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        UpdateTickTickNotice(view);
         ArrangeTasks();
+    }
+
+    internal void UpdateLanguage()
+    {
+        if (tickTick is { } view)
+        {
+            TickTickList.Items.Refresh();
+            UpdateTickTickNotice(view);
+        }
+    }
+
+    private void UpdateTickTickNotice(TickTickView view)
+    {
+        string? key = view.NoticeKey ?? (view.Tasks.Count == 0 ? "TickTickNoDueTasks" : null);
+        TickTickNotice.Text = key is null ? "" : Text(key);
+        TickTickNotice.Visibility = key is null ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void ArrangeTasks()
@@ -114,49 +130,15 @@ public partial class BreakWindow : Window
             return;
         }
 
-        var (title, instruction) = exercise.Movement switch
-        {
-            ExerciseMovement.HeadRetraction => ("Мягко отведи голову назад",
-                "Сдвинь голову немного назад. Смотри прямо, не опуская подбородок."),
-            ExerciseMovement.HeadTurn => ("Поверни голову в стороны",
-                "Медленно поверни голову в сторону и вернись в центр. Повтори в другую сторону."),
-            ExerciseMovement.ShoulderBladeSqueeze => ("Сведи и отпусти лопатки",
-                "Расслабь плечи и мягко сведи лопатки. Затем отпусти."),
-            ExerciseMovement.LookIntoDistance => ("Посмотри вдаль",
-                "Оторви взгляд от экрана и ненадолго задержи его на дальнем предмете, например за окном."),
-            ExerciseMovement.SlowBlink => ("Мягко поморгай",
-                "Несколько раз спокойно закрой и открой глаза. Держи лицо расслабленным."),
-            ExerciseMovement.MindfulBreathing => ("Медитация на дыхании",
-                "Устройся удобно и обрати внимание на вдох и выдох. Дыши в своём ритме. Если отвлечёшься, мягко верни внимание к дыханию."),
-            ExerciseMovement.SeatedAwareness => ("Почувствуй опору",
-                "Поставь стопы на пол и заметь, как они его касаются. Затем обрати внимание на опору сиденья."),
-            ExerciseMovement.HeelRaise => ("Подними пятки",
-                "Сядь и поставь стопы на пол. Подними пятки, оставляя носки на полу, затем плавно опусти."),
-            ExerciseMovement.KneeExtension => ("Выпрями ногу сидя",
-                "Мягко выпрями одну ногу в колене и опусти стопу на пол. Повтори другой ногой."),
-            ExerciseMovement.SeatedBackRound => ("Слегка округли спину",
-                "Сядь, поставь стопы на пол и положи ладони на бёдра. Слегка округли спину, затем вернись в ровное положение."),
-            ExerciseMovement.SeatedSideBend => ("Наклонись в сторону сидя",
-                "Поставь стопы на пол и слегка наклонись корпусом вбок. Вернись в центр и повтори в другую сторону."),
-            _ => throw new ArgumentOutOfRangeException(nameof(cue))
-        };
-        ExerciseGroupText.Text = exercise.Group switch
-        {
-            ExerciseGroup.Neck => "Шея",
-            ExerciseGroup.Back => "Спина",
-            ExerciseGroup.Eyes => "Глаза",
-            ExerciseGroup.Legs => "Ноги",
-            ExerciseGroup.Meditation => "Медитация",
-            _ => ""
-        };
+        ExerciseGroupText.Text = exercise.Group is { } group ? Text($"ExerciseGroup{group}") : "";
         ExerciseGroupText.Visibility = exercise.Group.HasValue ? Visibility.Visible : Visibility.Collapsed;
-        ExerciseTitle.Text = title;
-        ExerciseInstruction.Text = instruction;
+        ExerciseTitle.Text = Text($"Exercise{exercise.Movement}Title");
+        ExerciseInstruction.Text = Text($"Exercise{exercise.Movement}Instruction");
         ExerciseSafety.Visibility = exercise.Movement is ExerciseMovement.LookIntoDistance or ExerciseMovement.SlowBlink
             or ExerciseMovement.MindfulBreathing or ExerciseMovement.SeatedAwareness
             ? Visibility.Collapsed : Visibility.Visible;
         ExerciseProgress.Visibility = exercise.Total > 1 ? Visibility.Visible : Visibility.Collapsed;
-        ExerciseProgress.Text = $"{exercise.Position} из {exercise.Total}";
+        ExerciseProgress.Text = FormatText("ExerciseProgress", exercise.Position, exercise.Total);
         RestPrompt.Visibility = Visibility.Collapsed;
         ExercisePanel.Visibility = Visibility.Visible;
         ExerciseDrawing.SetCue(exercise);
@@ -230,7 +212,7 @@ public partial class BreakWindow : Window
         }
         else
         {
-            EmergencyButton.Content = $"Продолжай удерживать · {Math.Ceiling(left.TotalSeconds):0} с";
+            EmergencyButton.Content = FormatText("KeepHolding", Math.Ceiling(left.TotalSeconds));
         }
     }
 
@@ -238,7 +220,7 @@ public partial class BreakWindow : Window
     {
         holdTimer.Stop();
         hold.Reset();
-        EmergencyButton.Content = "Удерживай 5 секунд для выхода";
+        EmergencyButton.SetResourceReference(System.Windows.Controls.ContentControl.ContentProperty, "EmergencyExit");
         if (EmergencyButton.IsMouseCaptured)
         {
             EmergencyButton.ReleaseMouseCapture();

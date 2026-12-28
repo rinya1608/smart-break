@@ -10,6 +10,7 @@ using System.Windows;
 using System.Windows.Threading;
 using Microsoft.Win32;
 using SmartBreak.Core;
+using static SmartBreak.App.AppText;
 using Forms = System.Windows.Forms;
 
 namespace SmartBreak.App;
@@ -29,10 +30,14 @@ internal sealed class SmartBreakApplication : Application
     private readonly bool openSettingsOnStart;
     private readonly Forms.ToolStripMenuItem statusItem = new() { Enabled = false };
     private readonly Forms.ToolStripMenuItem connectionItem = new() { Enabled = false };
-    private readonly Forms.ToolStripMenuItem postponeItem = new("Отложить на 5 минут");
-    private readonly Forms.ToolStripMenuItem breakNowItem = new("Перерыв сейчас");
-    private readonly Forms.ToolStripMenuItem meetingItem = new("На созвоне");
-    private readonly Forms.ToolStripMenuItem pauseItem = new("Пауза");
+    private readonly Forms.ToolStripMenuItem postponeItem = new();
+    private readonly Forms.ToolStripMenuItem breakNowItem = new();
+    private readonly Forms.ToolStripMenuItem resetItem = new();
+    private readonly Forms.ToolStripMenuItem meetingItem = new();
+    private readonly Forms.ToolStripMenuItem pauseItem = new();
+    private readonly Forms.ToolStripMenuItem settingsItem = new();
+    private readonly Forms.ToolStripMenuItem aboutItem = new();
+    private readonly Forms.ToolStripMenuItem exitItem = new();
     private readonly BreakSchedule schedule;
     private readonly Dictionary<string, BreakWindow> breakWindows = new(StringComparer.OrdinalIgnoreCase);
     private BreakSettings settings;
@@ -60,6 +65,7 @@ internal sealed class SmartBreakApplication : Application
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
         Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("Theme.xaml", UriKind.Relative) });
         settings = SettingsStore.Load();
+        AppText.Apply(Resources, settings.Language);
         schedule = new BreakSchedule(settings, Now);
     }
 
@@ -116,13 +122,14 @@ internal sealed class SmartBreakApplication : Application
         var menu = new Forms.ContextMenuStrip();
         menu.Items.AddRange([
             statusItem, connectionItem, new Forms.ToolStripSeparator(),
-            postponeItem, breakNowItem,
-            new Forms.ToolStripMenuItem("Сбросить все перерывы", null, (_, _) => ResetBreaks()),
-            meetingItem, pauseItem, new Forms.ToolStripSeparator(),
-            new Forms.ToolStripMenuItem("Настройки", null, (_, _) => OpenSettings()),
-            new Forms.ToolStripMenuItem("О программе", null, (_, _) => OpenAbout()),
-            new Forms.ToolStripMenuItem("Выход", null, (_, _) => Shutdown())
+            postponeItem, breakNowItem, resetItem,
+            meetingItem, pauseItem, new Forms.ToolStripSeparator(), settingsItem, aboutItem, exitItem
         ]);
+        UpdateTrayLanguage();
+        resetItem.Click += (_, _) => ResetBreaks();
+        settingsItem.Click += (_, _) => OpenSettings();
+        aboutItem.Click += (_, _) => OpenAbout();
+        exitItem.Click += (_, _) => Shutdown();
         postponeItem.Click += (_, _) => Postpone();
         breakNowItem.Click += (_, _) =>
         {
@@ -147,6 +154,16 @@ internal sealed class SmartBreakApplication : Application
         tray.BalloonTipClicked += (_, _) => OpenSettings();
     }
 
+    private void UpdateTrayLanguage()
+    {
+        postponeItem.Text = Text("PostponeFiveMinutes");
+        breakNowItem.Text = Text("BreakNow");
+        resetItem.Text = Text("ResetAllBreaks");
+        settingsItem.Text = Text("Settings");
+        aboutItem.Text = Text("About");
+        exitItem.Text = Text("Exit");
+    }
+
     private void ToggleManualMeeting()
     {
         if (reports.GetStatus(Now).ConnectionLost)
@@ -169,28 +186,29 @@ internal sealed class SmartBreakApplication : Application
         schedule.SetSuppressed(protectedMode, now);
         var status = schedule.Tick(now);
 
-        string kind = status.Kind == BreakKind.Long ? "Длинный перерыв" : "Короткий перерыв";
+        bool resting = status.Phase == BreakPhase.Resting;
+        string kind = Text(status.Kind == BreakKind.Long ? "LongBreak" : "ShortBreak");
         string remaining = FormatRemaining(status.Remaining);
-        string? pausedReason = manualMeeting || browser.InMeeting ? "На созвоне"
-            : browser.ConnectionLost ? "Связь с Толком потеряна"
-            : browser.Joining ? "Вход в Толк"
-            : paused ? "На паузе"
-            : locked || suspended ? "Компьютер недоступен"
+        string? pausedReason = manualMeeting || browser.InMeeting ? Text("OnCall")
+            : browser.ConnectionLost ? Text("TalkConnectionLost")
+            : browser.Joining ? Text("JoiningTalk")
+            : paused ? Text("Paused")
+            : locked || suspended ? Text("ComputerUnavailable")
             : null;
-        string title = pausedReason ?? (status.Phase == BreakPhase.Resting ? kind : "До перерыва");
-        string connection = browser.ConnectionLost ? "Расширение Толка потеряло связь"
-            : browser.Connected ? "Расширение Толка подключено" : "Расширение Толка не подключено";
+        string title = pausedReason ?? (resting ? kind : Text("NextBreak"));
+        string connection = Text(browser.ConnectionLost ? "BrowserConnectionLost"
+            : browser.Connected ? "BrowserConnected" : "BrowserDisconnected");
 
         statusItem.Text = pausedReason ?? $"{title} · {remaining}";
         connectionItem.Text = connection;
         postponeItem.Visible = status.CanPostpone;
-        breakNowItem.Enabled = !protectedMode && status.Phase != BreakPhase.Resting;
-        pauseItem.Text = paused ? "Продолжить таймер" : "Пауза";
-        meetingItem.Text = manualMeeting || browser.ConnectionLost ? "Завершить паузу созвона" : "На созвоне";
-        bool resting = status.Phase == BreakPhase.Resting;
+        breakNowItem.Enabled = !protectedMode && !resting;
+        pauseItem.Text = Text(paused ? "ResumeTimer" : "Pause");
+        meetingItem.Text = Text(manualMeeting || browser.ConnectionLost ? "EndCallPause" : "OnCall");
         UpdateTray(protectedMode, resting, status.Remaining);
 
-        settingsWindow?.UpdateStatus(title, remaining, kind, connection, browser.Connected, protectedMode, breakNowItem.Enabled);
+        settingsWindow?.UpdateStatus(title, remaining, kind, connection, browser.Connected, protectedMode,
+            breakNowItem.Enabled, resting && pausedReason is null);
 
         if (resting)
         {
@@ -210,8 +228,8 @@ internal sealed class SmartBreakApplication : Application
         bool warn = !protectedMode && status.Phase == BreakPhase.Warning;
         if (warn && !warned)
         {
-            tray?.ShowBalloonTip(7000, $"{kind} через минуту",
-                status.CanPostpone ? "Перенос на 5 минут доступен в меню SmartBreak." : "Приготовься отдохнуть.",
+            tray?.ShowBalloonTip(7000, FormatText("BreakInOneMinute", kind),
+                Text(status.CanPostpone ? "PostponeAvailable" : "GetReadyToRest"),
                 Forms.ToolTipIcon.None);
         }
         warned = warn;
@@ -333,13 +351,7 @@ internal sealed class SmartBreakApplication : Application
         if (settingsWindow is null)
         {
             settingsWindow = new SettingsWindow(settings, displays,
-                updated =>
-                {
-                    SettingsStore.Save(updated);
-                    settings = updated;
-                    schedule.UpdateSettings(updated, Now);
-                    Refresh();
-                },
+                SaveSettings,
                 () =>
                 {
                     schedule.StartNow(Now, BreakKind.Long);
@@ -354,6 +366,27 @@ internal sealed class SmartBreakApplication : Application
             settingsWindow.WindowState = WindowState.Normal;
         }
         settingsWindow.Activate();
+    }
+
+    private void SaveSettings(BreakSettings updated)
+    {
+        SettingsStore.Save(updated);
+        bool languageChanged = settings.Language != updated.Language;
+        settings = updated;
+        schedule.UpdateSettings(updated, Now);
+        if (languageChanged)
+        {
+            AppText.Apply(Resources, updated.Language);
+            UpdateTrayLanguage();
+            settingsWindow?.UpdateDisplays(displays);
+            settingsWindow?.UpdateTickTick(tickTick.Current);
+            aboutWindow?.UpdateLanguage();
+            foreach (var window in breakWindows.Values)
+            {
+                window.UpdateLanguage();
+            }
+        }
+        Refresh();
     }
 
     private void CloseBreak()

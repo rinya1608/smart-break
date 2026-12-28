@@ -1,7 +1,14 @@
+using System.Text.Json;
 using SmartBreak.Core;
 
 var start = DateTimeOffset.UnixEpoch;
 var defaults = new BreakSettings();
+var legacySettings = JsonSerializer.Deserialize<BreakSettings>("""{"WorkMinutes":30}""");
+Check(legacySettings is { Language: "ru", WorkMinutes: 30, IsValid: true },
+    "settings saved before localization keep their values and use Russian");
+var englishSettings = defaults with { Language = "en" };
+Check(JsonSerializer.Deserialize<BreakSettings>(JsonSerializer.Serialize(englishSettings)) == englishSettings,
+    "the selected interface language survives a settings round trip");
 
 var schedule = new BreakSchedule(defaults, start);
 var now = start;
@@ -55,6 +62,11 @@ schedule = new BreakSchedule(defaults, start);
 schedule.UpdateSettings(defaults with { WorkMinutes = 10, LongEvery = 1 }, start.AddMinutes(1));
 var changed = schedule.Tick(start.AddMinutes(10));
 Check(changed is { Phase: BreakPhase.Resting, Kind: BreakKind.Long }, "edited settings apply to the next break");
+
+schedule = new BreakSchedule(defaults, start);
+schedule.UpdateSettings(englishSettings, start.AddMinutes(10));
+Check(schedule.Tick(start.AddMinutes(10)).Remaining == TimeSpan.FromMinutes(35),
+    "changing interface language preserves the active countdown");
 
 var resetSettings = defaults with { WorkMinutes = 8, ShortMinutes = 1, LongMinutes = 2, LongEvery = 2 };
 var resetSchedule = new BreakSchedule(resetSettings, start);

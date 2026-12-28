@@ -2,9 +2,9 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:SmartBreak.App"
-        Title="SmartBreak · Перерыв" Width="720" Height="500" WindowStyle="None" ResizeMode="NoResize"
+        Title="{DynamicResource BreakWindowTitle}" Width="720" Height="500" WindowStyle="None" ResizeMode="NoResize"
         Background="{DynamicResource BackgroundBrush}" Foreground="{DynamicResource TextBrush}"
-        FontFamily="Segoe UI" FontSize="15"
+        FontFamily="Segoe UI" FontSize="15" Language="{DynamicResource UiLanguage}"
         ShowInTaskbar="False" Topmost="True" WindowStartupLocation="Manual" UseLayoutRounding="True">
     <Viewbox Margin="20" StretchDirection="DownOnly">
         <Border x:Name="BreakCard" Style="{DynamicResource Card}" Width="540" Padding="30,25">
@@ -17,7 +17,7 @@
                            TextAlignment="Center" />
                 <ProgressBar x:Name="RestProgress" Height="5" Margin="18,0,18,19"
                              Foreground="{DynamicResource AccentBrush}" Background="{DynamicResource LineBrush}"
-                             BorderThickness="0" AutomationProperties.Name="Прошедшее время перерыва" />
+                             BorderThickness="0" AutomationProperties.Name="{DynamicResource ElapsedRestTime}" />
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -43,28 +43,28 @@
                                 <local:ExerciseIllustration x:Name="ExerciseDrawing" Height="148" Margin="0,2" />
                                 <TextBlock x:Name="ExerciseInstruction" />
                                 <TextBlock x:Name="ExerciseSafety"
-                                           Text="Двигайся в комфортной амплитуде. При боли или головокружении остановись."
+                                           Text="{DynamicResource ExerciseSafety}"
                                            Style="{DynamicResource MutedText}" Margin="0,4,0,0" />
-                                <Button x:Name="HideExercisesButton" Content="Скрыть упражнения"
+                                <Button x:Name="HideExercisesButton" Content="{DynamicResource HideExercises}"
                                         HorizontalAlignment="Left" Margin="0,9,0,0" Click="HideExercisesClick"
                                         MinHeight="33" Padding="10,5" />
                             </StackPanel>
                         </Border>
-                        <TextBlock x:Name="RestPrompt" Text="Можно встать, дать глазам отдохнуть или размяться."
+                        <TextBlock x:Name="RestPrompt" Text="{DynamicResource RestPrompt}"
                                    TextAlignment="Center" Style="{DynamicResource MutedText}" />
                     </StackPanel>
                     <Border x:Name="TickTickPanel" Grid.Row="1" Margin="0,12,0,0" Padding="16,12"
                             VerticalAlignment="Top" Background="{DynamicResource InputBrush}" CornerRadius="12"
                             Visibility="Collapsed">
                         <StackPanel>
-                            <TextBlock Text="Задачи" FontSize="17" FontWeight="SemiBold" />
+                            <TextBlock Text="{DynamicResource Tasks}" FontSize="17" FontWeight="SemiBold" />
                             <TextBlock x:Name="TickTickNotice" Style="{DynamicResource MutedText}" Margin="0,5,0,0"
                                        AutomationProperties.LiveSetting="Polite" />
                             <ListBox x:Name="TickTickList" MaxHeight="110" Margin="0,5,-4,0" Padding="0"
                                      Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextBrush}"
                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto"
                                      ScrollViewer.CanContentScroll="True" VirtualizingPanel.ScrollUnit="Pixel"
-                                     AutomationProperties.Name="Задачи на сегодня и просроченные">
+                                     AutomationProperties.Name="{DynamicResource DueTasksAccessible}">
                                 <ListBox.ItemContainerStyle>
                                     <Style TargetType="ListBoxItem">
                                         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -96,12 +96,12 @@
                     </Border>
                 </Grid>
                 <WrapPanel HorizontalAlignment="Center" Margin="0,20,0,0">
-                    <Button x:Name="PostponeButton" Content="Отложить на 5 минут"
+                    <Button x:Name="PostponeButton" Content="{DynamicResource PostponeFiveMinutes}"
                             Margin="0,0,8,0" Click="PostponeClick" />
-                    <Button x:Name="MeetingButton" Content="На созвоне"
+                    <Button x:Name="MeetingButton" Content="{DynamicResource OnCall}"
                             Style="{DynamicResource PrimaryButton}" Click="MeetingClick" />
                 </WrapPanel>
-                <Button x:Name="EmergencyButton" Content="Удерживай 5 секунд для выхода"
+                <Button x:Name="EmergencyButton" Content="{DynamicResource EmergencyExit}"
                         Margin="0,10,0,0" HorizontalAlignment="Center"
                         PreviewMouseLeftButtonDown="StartMouseHold" PreviewMouseLeftButtonUp="EndMouseHold"
                         LostMouseCapture="CancelHold" PreviewKeyDown="StartKeyHold" PreviewKeyUp="EndKeyHold"

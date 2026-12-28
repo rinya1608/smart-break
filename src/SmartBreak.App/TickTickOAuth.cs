@@ -14,6 +14,7 @@ using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Web;
+using static SmartBreak.App.AppText;
 
 namespace SmartBreak.App;
 
@@ -112,9 +113,8 @@ internal sealed class TickTickOAuth(HttpClient http)
             try
             {
                 query = ParseCallback(await ReadHeadersAsync(stream, deadline.Token).ConfigureAwait(false), redirect, state);
-                string message = query is null ? "Этот ответ не относится к текущему входу."
-                    : query["error"] is null ? "Ответ получен. Вернись в SmartBreak, чтобы завершить подключение."
-                    : "TickTick не предоставил доступ. Вернись в SmartBreak.";
+                string message = Text(query is null ? "TickTickUnexpectedCallback"
+                    : query["error"] is null ? "TickTickCallbackReceived" : "TickTickCallbackDenied");
                 await ReplyAsync(stream, message, query is not null, deadline.Token).ConfigureAwait(false);
             }
             catch (Exception error) when (!cancellation.IsCancellationRequested && error is IOException or OperationCanceledException)

@@ -8,15 +8,16 @@ using System.Net.Http;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using static SmartBreak.App.AppText;
 
 namespace SmartBreak.App;
 
 internal sealed record TickTickBreakTask(string Title, DateOnly DueDay, bool Overdue)
 {
-    public string DueLabel => Overdue ? $"Просрочено · {DueDay:dd.MM}" : "Сегодня";
+    public string DueLabel => Overdue ? FormatText("TickTickOverdue", DueDay) : Text("TickTickDueToday");
 }
 
-internal sealed record TickTickView(bool Enabled, string? Notice, IReadOnlyList<TickTickBreakTask> Tasks, bool RequiresSignIn);
+internal sealed record TickTickView(bool Enabled, string? NoticeKey, IReadOnlyList<TickTickBreakTask> Tasks, bool RequiresSignIn);
 
 internal sealed class TickTickIntegration : IDisposable
 {
@@ -34,7 +35,7 @@ internal sealed class TickTickIntegration : IDisposable
     private TickTickView? view;
     private bool enabled;
     private bool requiresSignIn;
-    private string? notice;
+    private string? noticeKey;
 
     internal TickTickIntegration()
     {
@@ -54,7 +55,7 @@ internal sealed class TickTickIntegration : IDisposable
             {
                 viewDate = today;
                 var tasks = result is not null && today is { } date ? SelectTasks(result, date) : [];
-                view = new TickTickView(enabled, notice, tasks, requiresSignIn);
+                view = new TickTickView(enabled, noticeKey, tasks, requiresSignIn);
             }
             return view;
         }
@@ -71,7 +72,7 @@ internal sealed class TickTickIntegration : IDisposable
         }
         catch (Win32Exception)
         {
-            SetNotice("Не удалось прочитать токен из хранилища Windows.");
+            SetNotice("TickTickTokenReadFailed");
         }
     }
 
@@ -109,7 +110,7 @@ internal sealed class TickTickIntegration : IDisposable
         result = fetched;
         enabled = token is not null;
         requiresSignIn = false;
-        SetNotice(fetched is not null ? ResultNotice(fetched) : enabled ? "Загружаем задачи…" : null);
+        SetNotice(fetched is not null ? ResultNotice(fetched) : enabled ? "TickTickLoading" : null);
         if (token is not null)
         {
             refresh = new CancellationTokenSource();
@@ -139,14 +140,13 @@ internal sealed class TickTickIntegration : IDisposable
                     error.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
                 {
                     requiresSignIn = true;
-                    SetNotice("TickTick отклонил доступ. Войди снова или замени API-токен в настройках.");
+                    SetNotice("TickTickAccessRejected");
                     return;
                 }
                 catch (Exception error) when (!cancellation.IsCancellationRequested &&
                     error is HttpRequestException or JsonException or IOException or OperationCanceledException)
                 {
-                    SetNotice(result is null ? "Не удалось загрузить задачи TickTick."
-                        : "Обновление недоступно. Показаны последние загруженные задачи.");
+                    SetNotice(result is null ? "TickTickLoadFailed" : "TickTickRefreshFailed");
                 }
 
                 await Task.Delay(RefreshInterval, cancellation);
@@ -167,11 +167,11 @@ internal sealed class TickTickIntegration : IDisposable
     }
 
     private static string? ResultNotice(TickTickResult fetched) =>
-        fetched.Incomplete ? "Не удалось загрузить часть задач." : null;
+        fetched.Incomplete ? "TickTickIncomplete" : null;
 
-    private void SetNotice(string? message)
+    private void SetNotice(string? key)
     {
-        notice = message;
+        noticeKey = key;
         view = null;
         Changed?.Invoke();
     }

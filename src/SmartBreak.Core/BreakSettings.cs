@@ -8,6 +8,7 @@ public sealed record BreakSettings
     public int LongEvery { get; init; } = 4;
     public string? BreakMonitor { get; init; }
     public bool ShowTrayCountdown { get; init; } = true;
+    public string Language { get; init; } = "ru";
 
     public bool IsValid =>
         WorkMinutes is >= 1 and <= 240 &&

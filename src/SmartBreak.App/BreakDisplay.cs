@@ -2,13 +2,16 @@ using System;
 using System.Drawing;
 using System.Linq;
 using System.Runtime.InteropServices;
+using static SmartBreak.App.AppText;
 using Forms = System.Windows.Forms;
 
 namespace SmartBreak.App;
 
-internal sealed record BreakDisplay(string Id, string Label, Rectangle Bounds, bool Primary)
+internal sealed record BreakDisplay(string Id, string? Description, Rectangle Bounds, bool Primary, int Number)
 {
     internal const string All = "all";
+    internal string Label => FormatText(Primary ? "PrimaryMonitorLabel" : "MonitorLabel", Number,
+        Description is null ? "" : $" · {Description}", Bounds.Width, Bounds.Height);
 
     internal static BreakDisplay[] Read()
     {
@@ -25,14 +28,8 @@ internal sealed record BreakDisplay(string Id, string Label, Rectangle Bounds, b
         var device = new DisplayDevice { Size = Marshal.SizeOf<DisplayDevice>() };
         bool found = EnumDisplayDevices(screen.DeviceName, 0, ref device, GetDeviceInterfaceName);
         string id = found && !string.IsNullOrEmpty(device.Id) ? device.Id : screen.DeviceName;
-        string name = found && !string.IsNullOrWhiteSpace(device.Description) ? $" · {device.Description}" : "";
-        var bounds = screen.Bounds;
-        string label = $"Монитор {index + 1}{name} · {bounds.Width} × {bounds.Height}";
-        if (screen.Primary)
-        {
-            label += " (основной)";
-        }
-        return new BreakDisplay(id, label, bounds, screen.Primary);
+        string? description = found && !string.IsNullOrWhiteSpace(device.Description) ? device.Description : null;
+        return new BreakDisplay(id, description, screen.Bounds, screen.Primary, index + 1);
     }
 
     private const uint GetDeviceInterfaceName = 1;

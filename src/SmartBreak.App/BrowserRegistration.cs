@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Text.Json;
 using Microsoft.Win32;
+using static SmartBreak.App.AppText;
 
 namespace SmartBreak.App;
 
@@ -15,7 +16,7 @@ internal static class BrowserRegistration
         var executable = Environment.ProcessPath;
         if (!string.Equals(Path.GetFileName(executable), "SmartBreak.exe", StringComparison.OrdinalIgnoreCase))
         {
-            throw new InvalidOperationException("Запусти SmartBreak.exe, чтобы подключить расширение.");
+            throw new InvalidOperationException(Text("RunExeToConnectTalk"));
         }
 
         var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SmartBreak");

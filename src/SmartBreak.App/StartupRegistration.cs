@@ -1,5 +1,6 @@
 using System;
 using Microsoft.Win32;
+using static SmartBreak.App.AppText;
 
 namespace SmartBreak.App;
 
@@ -24,11 +25,11 @@ internal static class StartupRegistration
         }
 
         string executable = Environment.ProcessPath
-            ?? throw new InvalidOperationException("Не удалось определить путь к SmartBreak.");
+            ?? throw new InvalidOperationException(Text("StartupPathUnavailable"));
         string command = $"\"{executable}\"";
         if (command.Length > 260)
         {
-            throw new InvalidOperationException("Путь к SmartBreak слишком длинный для автозапуска Windows.");
+            throw new InvalidOperationException(Text("StartupPathTooLong"));
         }
 
         using var run = Registry.CurrentUser.CreateSubKey(RunKey);

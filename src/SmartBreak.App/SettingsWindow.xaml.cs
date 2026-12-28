@@ -14,6 +14,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Navigation;
 using SmartBreak.Core;
+using static SmartBreak.App.AppText;
 
 namespace SmartBreak.App;
 
@@ -39,6 +40,7 @@ public partial class SettingsWindow : Window
         LongInput.Text = settings.LongMinutes.ToString();
         EveryInput.Text = settings.LongEvery.ToString();
         TrayCountdownInput.IsChecked = settings.ShowTrayCountdown;
+        LanguageInput.SelectedValue = settings.Language;
         UpdateDisplays(displays);
         UpdateTickTick(tickTick.Current);
         Closed += (_, _) => tickTickSignIn?.Cancel();
@@ -49,6 +51,7 @@ public partial class SettingsWindow : Window
         EveryInput.TextChanged += (_, _) => SettingsChanged();
         TrayCountdownInput.Checked += (_, _) => SettingsChanged();
         TrayCountdownInput.Unchecked += (_, _) => SettingsChanged();
+        LanguageInput.SelectionChanged += (_, _) => SettingsChanged();
         StartupInput.Checked += StartupChanged;
         StartupInput.Unchecked += StartupChanged;
         try
@@ -59,7 +62,7 @@ public partial class SettingsWindow : Window
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or SecurityException)
         {
             StartupInput.IsEnabled = false;
-            Message("Не удалось прочитать настройку автозапуска.", "ErrorBrush");
+            Message(Text("StartupReadFailed"), "ErrorBrush");
         }
     }
 
@@ -68,8 +71,8 @@ public partial class SettingsWindow : Window
         string? selected = MonitorInput.SelectedItem is ComboBoxItem item ? item.Tag as string : savedSettings.BreakMonitor;
         MonitorInput.SelectionChanged -= MonitorChanged;
         MonitorInput.Items.Clear();
-        MonitorInput.Items.Add(new ComboBoxItem { Content = "Монитор под курсором" });
-        MonitorInput.Items.Add(new ComboBoxItem { Content = "Все мониторы", Tag = BreakDisplay.All });
+        MonitorInput.Items.Add(new ComboBoxItem { Content = Text("CursorMonitor") });
+        MonitorInput.Items.Add(new ComboBoxItem { Content = Text("AllMonitors"), Tag = BreakDisplay.All });
         foreach (var display in displays)
         {
             MonitorInput.Items.Add(new ComboBoxItem { Content = display.Label, Tag = display.Id });
@@ -85,7 +88,7 @@ public partial class SettingsWindow : Window
         }
         if (MonitorInput.SelectedItem is null)
         {
-            var unavailable = new ComboBoxItem { Content = "Выбранный монитор (отключён)", Tag = selected };
+            var unavailable = new ComboBoxItem { Content = Text("UnavailableMonitor"), Tag = selected };
             MonitorInput.Items.Add(unavailable);
             MonitorInput.SelectedItem = unavailable;
         }
@@ -93,11 +96,11 @@ public partial class SettingsWindow : Window
     }
 
     internal void UpdateStatus(string title, string remaining, string kind, string connection, bool browserConnected,
-        bool protectedMode, bool canStartBreak)
+        bool protectedMode, bool canStartBreak, bool breakInProgress)
     {
         StatusText.Text = title;
         TimeText.Text = protectedMode ? "—" : remaining;
-        NextBreakText.Text = title == kind ? "Идёт перерыв" : kind;
+        NextBreakText.Text = breakInProgress ? Text("BreakInProgress") : kind;
         ConnectionText.Text = connection;
         ConnectTalkButton.Visibility = browserConnected ? Visibility.Collapsed : Visibility.Visible;
         LongBreakNowButton.IsEnabled = canStartBreak;
@@ -106,15 +109,15 @@ public partial class SettingsWindow : Window
     internal void UpdateTickTick(TickTickView view)
     {
         bool signingIn = tickTickSignIn is not null;
-        TickTickStatus.Text = signingIn ? "Подтверди доступ в браузере."
-            : view.Notice ?? (view.Enabled ? "TickTick подключён." : "TickTick не подключён.");
+        TickTickStatus.Text = Text(signingIn ? "TickTickConfirmBrowser"
+            : view.NoticeKey ?? (view.Enabled ? "TickTickConnected" : "TickTickDisconnected"));
         TickTickStatus.Foreground = (Brush)FindResource("MutedBrush");
-        SignInTickTickButton.Content = signingIn ? "Отменить вход" : "Войти в TickTick";
+        SignInTickTickButton.Content = Text(signingIn ? "TickTickCancelSignIn" : "TickTickSignIn");
         SignInTickTickButton.Visibility = signingIn || !view.Enabled || view.RequiresSignIn
             ? Visibility.Visible : Visibility.Collapsed;
         SignInTickTickButton.IsEnabled = tickTickSignIn?.IsCancellationRequested != true;
         TickTickTokenOptions.IsEnabled = !signingIn;
-        ConnectTickTickButton.Content = view.Enabled ? "Заменить токен" : "Подключить по токену";
+        ConnectTickTickButton.Content = Text(view.Enabled ? "TickTickReplaceToken" : "TickTickConnectToken");
         DisconnectTickTickButton.IsEnabled = !signingIn;
         DisconnectTickTickButton.Visibility = view.Enabled ? Visibility.Visible : Visibility.Collapsed;
     }
@@ -128,7 +131,7 @@ public partial class SettingsWindow : Window
         }
         catch (Win32Exception)
         {
-            TickTickError("Не удалось открыть браузер. Открой ticktick.com/webapp вручную.");
+            TickTickError("TickTickOpenBrowserFailed");
         }
     }
 
@@ -151,7 +154,7 @@ public partial class SettingsWindow : Window
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(attempt.Token, timeout.Token);
         tickTickSignIn = attempt;
         UpdateTickTick(tickTick.Current);
-        string? failure = null;
+        string? failureKey = null;
         bool canceled = false;
         try
         {
@@ -170,15 +173,15 @@ public partial class SettingsWindow : Window
         }
         catch (OperationCanceledException) when (timeout.IsCancellationRequested)
         {
-            failure = "Время входа истекло. Попробуй ещё раз.";
+            failureKey = "TickTickSignInExpired";
         }
         catch (Exception error) when (error is HttpRequestException or IOException or SocketException or JsonException or OperationCanceledException)
         {
-            failure = "Не удалось завершить вход в TickTick. Попробуй ещё раз.";
+            failureKey = "TickTickSignInFailed";
         }
         catch (Win32Exception)
         {
-            failure = "Windows не удалось открыть браузер или сохранить доступ.";
+            failureKey = "TickTickBrowserOrSaveFailed";
         }
         finally
         {
@@ -186,13 +189,13 @@ public partial class SettingsWindow : Window
             UpdateTickTick(tickTick.Current);
         }
 
-        if (failure is not null)
+        if (failureKey is not null)
         {
-            TickTickError(failure);
+            TickTickError(failureKey);
         }
         else if (canceled)
         {
-            TickTickStatus.Text = "Вход отменён.";
+            TickTickStatus.Text = Text("TickTickSignInCanceled");
         }
     }
 
@@ -201,7 +204,7 @@ public partial class SettingsWindow : Window
         string token = TickTickToken.Password.Trim();
         if (token.Length == 0 || token.Any(character => character <= ' ' || character >= '\u007f'))
         {
-            TickTickError("Вставь личный API-токен из настроек TickTick.");
+            TickTickError("TickTickTokenRequired");
             TickTickToken.Focus();
             return;
         }
@@ -213,7 +216,7 @@ public partial class SettingsWindow : Window
         }
         catch (Win32Exception)
         {
-            TickTickError("Windows не удалось сохранить токен TickTick.");
+            TickTickError("TickTickTokenSaveFailed");
         }
     }
 
@@ -226,13 +229,13 @@ public partial class SettingsWindow : Window
         }
         catch (Win32Exception)
         {
-            TickTickError("Windows не удалось удалить токен TickTick.");
+            TickTickError("TickTickTokenDeleteFailed");
         }
     }
 
-    private void TickTickError(string text)
+    private void TickTickError(string key)
     {
-        TickTickStatus.Text = text;
+        TickTickStatus.Text = Text(key);
         TickTickStatus.Foreground = (Brush)FindResource("ErrorBrush");
     }
 
@@ -252,7 +255,7 @@ public partial class SettingsWindow : Window
         if (updated is null)
         {
             ScheduleTab.IsSelected = true;
-            Message("Введите целые числа во все поля.", "ErrorBrush");
+            Message(Text("ScheduleNumbersRequired"), "ErrorBrush");
             return;
         }
         if (updated == savedSettings)
@@ -262,7 +265,7 @@ public partial class SettingsWindow : Window
         if (!updated.IsValid)
         {
             ScheduleTab.IsSelected = true;
-            Message("Работа — 1–240 мин, перерывы — 1–120 мин, частота — 1–24.", "ErrorBrush");
+            Message(Text("ScheduleRanges"), "ErrorBrush");
             return;
         }
 
@@ -271,11 +274,11 @@ public partial class SettingsWindow : Window
             save(updated);
             savedSettings = updated;
             SaveButton.Visibility = Visibility.Collapsed;
-            Message("Настройки сохранены", "AccentBrush");
+            Message(Text("SettingsSaved"), "AccentBrush");
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
-            Message("Не удалось сохранить настройки.", "ErrorBrush");
+            Message(Text("SettingsSaveFailed"), "ErrorBrush");
         }
     }
 
@@ -289,14 +292,15 @@ public partial class SettingsWindow : Window
             return null;
         }
 
-        return new BreakSettings
+        return savedSettings with
         {
             WorkMinutes = work,
             ShortMinutes = shortRest,
             LongMinutes = longRest,
             LongEvery = every,
             BreakMonitor = (MonitorInput.SelectedItem as ComboBoxItem)?.Tag as string,
-            ShowTrayCountdown = TrayCountdownInput.IsChecked == true
+            ShowTrayCountdown = TrayCountdownInput.IsChecked == true,
+            Language = NormalizeLanguage(LanguageInput.SelectedValue as string)
         };
     }
 
@@ -312,12 +316,12 @@ public partial class SettingsWindow : Window
         {
             StartupRegistration.SetEnabled(enable);
             startupEnabled = enable;
-            Message(enable ? "Автозапуск включён." : "Автозапуск выключен.", "AccentBrush");
+            Message(Text(enable ? "StartupEnabled" : "StartupDisabled"), "AccentBrush");
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or SecurityException or InvalidOperationException)
         {
             StartupInput.IsChecked = startupEnabled;
-            Message(error is InvalidOperationException ? error.Message : "Не удалось изменить настройку автозапуска.", "ErrorBrush");
+            Message(error is InvalidOperationException ? error.Message : Text("StartupUpdateFailed"), "ErrorBrush");
         }
     }
 
@@ -332,11 +336,11 @@ public partial class SettingsWindow : Window
         try
         {
             BrowserRegistration.Register();
-            Message("Связь настроена. Загрузи или перезагрузи расширение в браузере.", "AccentBrush");
+            Message(Text("TalkRegistered"), "AccentBrush");
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or SecurityException)
         {
-            Message("Windows не разрешила зарегистрировать связь с браузером.", "ErrorBrush");
+            Message(Text("TalkRegistrationDenied"), "ErrorBrush");
         }
         catch (InvalidOperationException error)
         {

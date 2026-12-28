@@ -18,7 +18,7 @@ internal static class SettingsStore
             var saved = JsonSerializer.Deserialize<BreakSettings>(File.ReadAllText(FilePath), Options);
             if (saved is { IsValid: true })
             {
-                return saved;
+                return saved with { Language = AppText.NormalizeLanguage(saved.Language) };
             }
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException)
