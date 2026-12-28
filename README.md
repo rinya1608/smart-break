@@ -1,53 +1,51 @@
 # SmartBreak
 
-Таймер коротких и длинных перерывов для Windows 11 с паузой на время звонков в Контур.Толке.
+A Windows 11 break timer that alternates short and long breaks and pauses during Kontur.Talk calls.
 
-## Запуск
+## Getting started
 
-1. Скачай архив для Windows из [выпусков SmartBreak](https://github.com/rinya1608/smart-break/releases), распакуй его целиком и запусти `app/SmartBreak.exe`. Приложение появится в трее. Если значок скрыт, открой меню под стрелкой рядом с часами.
-2. Открой настройки щелчком по значку. По умолчанию после 45 минут работы начинается короткий перерыв на 3 минуты. Каждый четвёртый перерыв длинный, на 10 минут. Все четыре значения можно менять в разделе **Расписание**.
-3. Когда пора отдыхать, перенеси перерыв на 5 минут через трей или экран перерыва. Для каждого перерыва такой перенос доступен один раз. В экстренном случае кнопку выхода на экране перерыва нужно удерживать пять секунд.
-4. Когда перерыв закончится по таймеру, прозвучит системный сигнал Windows.
+1. Download the Windows x64 ZIP and extract it in full. It includes the Windows app in `app/` and the Chrome and Edge extension in `extension/`. [Latest SmartBreak release](https://github.com/rinya1608/smart-break/releases/latest)
+2. Run `app/SmartBreak.exe`. Click the SmartBreak icon in the system tray to open settings. If the icon is hidden, click the arrow next to the clock.
+3. By default, SmartBreak schedules a 3-minute break after 45 minutes of work. Every fourth break lasts 10 minutes. You can change all four values under **Schedule** (**Расписание**).
+4. You can postpone each break once by 5 minutes from the tray menu or the break screen. To exit the break screen early in an emergency, hold its exit button for five seconds. Windows plays a system sound when the break timer ends.
 
-В разделе **Основные** можно включить автозапуск и показ оставшегося времени в трее. В разделе **Монитор** можно выбрать, где показывать экран перерыва.
+In **General** (**Основные**), you can start SmartBreak when you sign in and show the time remaining in the tray. Under **Monitor** (**Монитор**), choose which display to use for the break screen.
 
-Команда **Сбросить все перерывы** в меню трея завершает текущий перерыв, отменяет отложенный и запускает полный рабочий интервал. Отсчёт коротких перерывов до следующего длинного начинается заново. Пауза и режим **На созвоне** сохраняются.
+**Reset all breaks** (**Сбросить все перерывы**) in the tray menu ends the current break, cancels any postponed break, and starts a full work interval. It resets the count toward the next long break and preserves the current pause or call state.
 
-## Упражнения на перерыве
+## Break exercises
 
-На коротком перерыве показывается один блок упражнений для шеи, спины, глаз или ног либо блок медитации. Подсказки внутри блока сменяются каждые 20 секунд и идут по кругу. На следующем коротком перерыве начинается другой блок.
+Each short break focuses on neck, back, eye, or leg exercises, or meditation. The prompts change every 20 seconds and loop through the group. The next short break starts a different group.
 
-Длинный перерыв начинается с блока для шеи. Затем идут блоки для спины, глаз и ног, а завершает цикл медитация. Каждая подсказка показывается 20 секунд. После медитации цикл начинается заново. Кнопка **Скрыть упражнения** убирает подсказки для текущего перерыва, а таймер продолжает отсчёт.
+A long break cycles through neck, back, eye, and leg exercises, followed by meditation. Each prompt stays on screen for 20 seconds. Choose **Hide exercises** (**Скрыть упражнения**) to hide prompts for the rest of the current break while the timer keeps running.
 
-Двигайся медленно в комфортной амплитуде. При боли или головокружении остановись. [Упражнения для шеи и плеч NHS](https://www.dynamichealth.nhs.uk/help-and-advice/neck-pain/) · [Рекомендации по движениям шеи NHS](https://leaflets.ekhuft.nhs.uk/neck-pain-injury-aftercare-advice/html/).
+Move slowly within a comfortable range. Stop if you feel pain or dizziness. [NHS neck and shoulder exercises](https://www.dynamichealth.nhs.uk/help-and-advice/neck-pain/), [NHS neck movement guidance](https://leaflets.ekhuft.nhs.uk/neck-pain-injury-aftercare-advice/html/).
 
-## Звонки в Контур.Толке
+## Kontur.Talk calls
 
-1. В настройках SmartBreak открой **Дополнительные настройки** и нажми **Подключить** в блоке **Контур.Толк**. Приложение зарегистрирует локальную связь с Chrome и Edge для текущего пользователя Windows.
-2. Открой `chrome://extensions` или `edge://extensions`. Включи режим разработчика, выбери **Загрузить распакованное расширение** и укажи папку `extension` из того же архива.
-3. Открой сайт Толка. На его вкладке нажми значок расширения SmartBreak, выбери **Разрешить доступ к этому сайту Толка** и подтверди запрос браузера. Обнови вкладку. Статус подключения появится в SmartBreak и в меню расширения.
+1. Open **Advanced settings** (**Дополнительные настройки**) in SmartBreak and click **Connect** (**Подключить**) under **Kontur.Talk**. This registers the local connection with Chrome and Edge for your Windows account.
+2. Open `chrome://extensions` or `edge://extensions`, turn on **Developer mode**, choose **Load unpacked**, and select the `extension` folder from the extracted SmartBreak ZIP.
+3. Open your Kontur.Talk site and click the SmartBreak extension icon on that tab. Choose **Allow access to this Talk site** (**Разрешить доступ к этому сайту Толка**), confirm the browser prompt, and reload the tab. SmartBreak and the extension popup show the connection status.
 
-Расширение проверяет элементы интерфейса на сайтах `ktalk.ru`, которым ты разрешил доступ, и передаёт SmartBreak состояние встречи через Native Messaging. Пока идёт встреча, полноэкранный перерыв скрыт. Если перерыв уже пора было сделать, он начнётся через минуту после выхода. Когда связь с расширением пропадает во время встречи, пауза сохраняется. Кнопка **На созвоне** в трее и на самом экране перерыва также позволяет включить паузу вручную. После звонка её можно снять из трея.
+On `ktalk.ru` sites you grant access to, the extension reads the meeting controls and sends the call status to SmartBreak through Native Messaging. SmartBreak hides the full-screen break during a call. If a break is already due, it starts one minute after you leave. The pause stays in effect if the browser connection drops during a call. To pause manually, choose **On a call** (**На созвоне**) from the tray menu or break screen. You can clear it from the tray after the call.
 
-Если папку приложения переместили, снова нажми **Подключить** в настройках. В рабочем браузере загрузка распакованных расширений зависит от политики организации.
+Click **Connect** again if you move the app folder. Your organization may restrict loading unpacked extensions in a managed browser.
 
-## Задачи TickTick на перерыве
+## TickTick tasks during breaks
 
-1. В настройках SmartBreak открой раздел **Задачи** и нажми **Войти в TickTick**.
-2. Войди в TickTick в открывшемся браузере, подтверди доступ и вернись в SmartBreak. Данные для подключения сохраняются в диспетчере учётных данных Windows.
-3. На экране перерыва появятся незавершённые задачи на сегодня и просроченные. Список обновляется в фоне. Кнопка **Отключить TickTick** убирает список и удаляет сохранённый доступ из SmartBreak.
+1. Open **Tasks** (**Задачи**) in SmartBreak settings and click **Sign in to TickTick** (**Войти в TickTick**).
+2. Sign in through your browser, grant access, and return to SmartBreak. Windows Credential Manager stores the credentials.
+3. The break screen shows incomplete tasks that are due today or overdue. The list refreshes in the background. **Disconnect TickTick** (**Отключить TickTick**) removes the list and clears the credentials SmartBreak saved.
 
-Для ручного подключения раскрой **Подключение по API-токену**. В веб-версии TickTick нажми на аватар слева вверху и открой **Настройки → Аккаунт и безопасность → API Token**. Создай токен, вставь его в SmartBreak и нажми **Подключить по токену**. [Справка TickTick](https://help.ticktick.com/articles/7438129581631995904)
+For a manual connection, expand **Connect with an API token** (**Подключение по API-токену**). In TickTick on the web, click your avatar at the top left and go to **Settings → Account and Security → API Token**. Create a token, paste it into SmartBreak, and click **Connect with token** (**Подключить по токену**). [TickTick help](https://help.ticktick.com/articles/7438129581631995904)
 
-## Обновление
+## Updating
 
-Выйди из SmartBreak через меню в трее. Скопируй новые файлы из папок `app` и `extension` в папки установленной копии, затем запусти `SmartBreak.exe`. На странице расширений браузера нажми **Обновить** на карточке SmartBreak. Если на вкладке Толка расширение запрашивает доступ к сайту, разреши его и обнови вкладку перед следующим звонком.
+Quit SmartBreak from the tray menu. Copy the files from the new `app` and `extension` folders into their corresponding installed folders, then launch `SmartBreak.exe`. Open the browser's extensions page and click reload on the SmartBreak card. If the extension asks for site access, grant it and reload the Kontur.Talk tab before your next call.
 
-## Сборка из исходников
+## Building from source
 
-Для сборки нужен SDK .NET 10 под Windows.
-
-Команды собирают приложение и расширение в `dist/SmartBreak`.
+Install the .NET 10 SDK on Windows. These PowerShell commands publish the self-contained Windows x64 app and copy the browser extension into `dist/SmartBreak`.
 
 ```powershell
 dotnet publish src/SmartBreak.App/SmartBreak.App.csproj -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o dist/SmartBreak/app
@@ -57,12 +55,16 @@ Copy-Item README.md dist/SmartBreak/README.md
 Copy-Item LICENSE dist/SmartBreak/LICENSE
 ```
 
-## Структура проекта
+## Project layout
 
-- `src/SmartBreak.App` — приложение Windows, интеграции с браузером и TickTick.
-- `src/SmartBreak.Core` — расписание перерывов, настройки и упражнения.
-- `extension` — расширение Chrome и Edge для Контур.Толка.
-- `tests` — проверки расписания, расширения и связи браузера с приложением.
+- `src/SmartBreak.App` contains the Windows app and its browser and TickTick integrations.
+- `src/SmartBreak.Core` defines the break schedule, settings, and exercises.
+- `extension` contains the Chrome and Edge extension for Kontur.Talk.
+- `tests` covers scheduling, the extension, and the connection between the browser and the app.
+
+## Running tests
+
+Use the .NET 10 SDK and Node.js. The Windows smoke test uses the published app from `dist/SmartBreak/app`.
 
 ```powershell
 dotnet run --project tests/SmartBreak.Tests -c Release
